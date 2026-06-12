@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zoomix — Помогите найти дом</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #0b1020;
+      --bg2:#0f1530;
+      --surface: rgba(255,255,255,.08);
+      --surface-2: rgba(255,255,255,.12);
+      --card: rgba(255,255,255,.07);
+      --border: rgba(255,255,255,.12);
+      --text: #f4f7ff;
+      --muted: rgba(244,247,255,.72);
+      --muted-2: rgba(244,247,255,.54);
+      --primary: #7c5cff;
+      --primary-2:#9b7bff;
+      --accent:#33d1a0;
+      --danger:#ff5c7a;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+      --shadow-soft: 0 10px 30px rgba(124,92,255,.18);
+      --radius: 24px;
+      --radius-lg: 32px;
+      --container: 1180px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(124,92,255,.22), transparent 30%),
+        radial-gradient(circle at top right, rgba(51,209,160,.16), transparent 25%),
+        radial-gradient(circle at bottom left, rgba(255,92,122,.12), transparent 25%),
+        linear-gradient(180deg, #060914 0%, var(--bg) 45%, #0a1021 100%);
+      line-height:1.6;
+      overflow-x:hidden;
+    }
+
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    button,input{font:inherit}
+    ::selection{background:rgba(124,92,255,.35)}
+    section{scroll-margin-top:90px}
+
+    .container{
+      max-width:var(--container);
+      margin:0 auto;
+      padding:0 24px;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar{
+      position:fixed;
+      inset:16px 0 auto 0;
+      z-index:1000;
+      pointer-events:none;
+    }
+    .navbar .bar{
+      pointer-events:auto;
+      width:min(var(--container), calc(100% - 24px));
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      padding:14px 18px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:rgba(8,12,25,.62);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      box-shadow:var(--shadow);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:800;
+      letter-spacing:-.03em;
+      font-size:20px;
+    }
+    .brand-mark{
+      width:40px;height:40px;border-radius:14px;
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      display:grid;place-items:center;
+      box-shadow:0 12px 30px rgba(124,92,255,.35);
+      flex:none;
+    }
+
+    .nav-links{
+      display:flex;
+      align-items:center;
+      gap:26px;
+      list-style:none;
+    }
+    .nav-links a{
+      color:var(--muted);
+      font-size:14px;
+      font-weight:600;
+      transition:.25s ease;
+    }
+    .nav-links a:hover{color:#fff}
+    .nav-cta{
+      padding:12px 18px;
+      border-radius:999px;
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      color:#fff !important;
+      box-shadow:0 14px 30px rgba(124,92,255,.3);
+    }
+    .nav-cta:hover{transform:translateY(-1px)}
+    .menu-toggle{
+      display:none;
+      width:44px;height:44px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:#fff;
+      cursor:pointer;
+    }
+
+    /* ===== HERO ===== */
+    .hero{
+      min-height:100vh;
+      padding:140px 0 80px;
+      position:relative;
+      display:flex;
+      align-items:center;
+    }
+
+    .hero::before,
+    .hero::after{
+      content:"";
+      position:absolute;
+      border-radius:50%;
+      filter:blur(10px);
+      pointer-events:none;
+    }
+    .hero::before{
+      width:520px;height:520px;
+      background:radial-gradient(circle, rgba(124,92,255,.18), transparent 65%);
+      top:-120px;right:-140px;
+    }
+    .hero::after{
+      width:420px;height:420px;
+      background:radial-gradient(circle, rgba(51,209,160,.12), transparent 65%);
+      bottom:-120px;left:-120px;
+    }
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:54px;
+      align-items:center;
+      position:relative;
+      z-index:1;
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      border-radius:999px;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:600;
+      margin-bottom:18px;
+    }
+
+    .hero h1{
+      font-size:clamp(42px, 6vw, 72px);
+      line-height:1.02;
+      letter-spacing:-.05em;
+      margin-bottom:18px;
+      max-width:12ch;
+    }
+
+    .gradient-text{
+      background:linear-gradient(135deg, #ffffff 0%, #bda9ff 35%, #7c5cff 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .hero p{
+      font-size:18px;
+      color:var(--muted);
+      max-width:640px;
+      margin-bottom:30px;
+    }
+
+    .hero-actions{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom:34px;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:15px 22px;
+      border-radius:999px;
+      border:1px solid transparent;
+      font-weight:700;
+      font-size:15px;
+      transition:.25s ease;
+      cursor:pointer;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      color:#fff;
+      box-shadow:var(--shadow-soft);
+    }
+    .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.05)}
+    .btn-secondary{
+      background:rgba(255,255,255,.06);
+      border-color:var(--border);
+      color:var(--text);
+    }
+    .btn-secondary:hover{
+      border-color:rgba(255,255,255,.24);
+      transform:translateY(-2px);
+      background:rgba(255,255,255,.09);
+    }
+
+    .hero-stats{
+      display:flex;
+      gap:18px;
+      flex-wrap:wrap;
+      margin-top:8px;
+    }
+    .stat{
+      min-width:160px;
+      padding:18px 18px;
+      border-radius:20px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      backdrop-filter:blur(14px);
+    }
+    .stat strong{
+      display:block;
+      font-size:26px;
+      line-height:1;
+      margin-bottom:6px;
+    }
+    .stat span{
+      color:var(--muted-2);
+      font-size:13px;
+    }
+
+    /* Hero visual */
+    .phone-wrap{
+      position:relative;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:620px;
+    }
+    .phone{
+      width:min(340px, 92vw);
+      height:620px;
+      border-radius:42px;
+      padding:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:0 35px 90px rgba(0,0,0,.42);
+      position:relative;
+      transform:rotate(7deg);
+    }
+    .phone::before{
+      content:"";
+      position:absolute;
+      inset:10px;
+      border-radius:34px;
+      background:linear-gradient(180deg, #fefefe 0%, #eef0ff 100%);
+      z-index:0;
+    }
+    .phone-screen{
+      position:relative;
+      z-index:1;
+      height:100%;
+      border-radius:30px;
+      overflow:hidden;
+      padding:18px;
+      color:#15192a;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .screen-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .screen-title{
+      font-weight:800;
+      font-size:15px;
+      letter-spacing:-.03em;
+    }
+    .heart-badge{
+      width:36px;height:36px;border-radius:14px;
+      background:linear-gradient(135deg, #ff7591, var(--danger));
+      display:grid;place-items:center;
+      color:#fff;
+      box-shadow:0 14px 24px rgba(255,92,122,.28);
+    }
+
+    .searchbar{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:14px 16px;
+      border-radius:18px;
+      background:#fff;
+      border:1px solid #e9eaf4;
+      color:#7a7f90;
+      font-size:13px;
+      box-shadow:0 10px 25px rgba(21,25,42,.06);
+    }
+
+    .card-list{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      margin-top:4px;
+    }
+    .pet-card{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:12px;
+      border-radius:18px;
+      background:#fff;
+      border:1px solid #eceef7;
+      box-shadow:0 8px 18px rgba(21,25,42,.05);
+    }
+    .pet-emoji{
+      width:52px;height:52px;border-radius:16px;
+      display:grid;place-items:center;
+      font-size:24px;
+      background:linear-gradient(135deg, rgba(124,92,255,.12), rgba(51,209,160,.12));
+      flex:none;
+    }
+    .pet-info{flex:1}
+    .pet-name{
+      font-weight:800;
+      font-size:14px;
+      margin-bottom:2px;
+    }
+    .pet-meta{
+      font-size:12px;
+      color:#73788c;
+    }
+    .pet-arrow{
+      color:#b2b7c7;
+      font-size:18px;
+    }
+
+    .floating-badge{
+      position:absolute;
+      right:-12px;
+      bottom:76px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding:14px 16px;
+      border-radius:18px;
+      background:rgba(10,14,28,.78);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(16px);
+      animation:float 4s ease-in-out infinite;
+    }
+    .floating-badge .icon{
+      width:42px;height:42px;border-radius:14px;
+      background:linear-gradient(135deg,var(--accent),#1aa87f);
+      display:grid;place-items:center;
+      color:#fff;
+    }
+    .floating-badge strong{display:block;font-size:14px}
+    .floating-badge span{font-size:12px;color:var(--muted-2)}
+
+    @keyframes float{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-10px)}
+    }
+
+    /* ===== SECTIONS ===== */
+    .section{
+      padding:96px 0;
+    }
+
+    .section-head{
+      text-align:center;
+      max-width:760px;
+      margin:0 auto 48px;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+      margin-bottom:14px;
+    }
+
+    .section-head h2{
+      font-size:clamp(30px, 4vw, 48px);
+      line-height:1.08;
+      letter-spacing:-.04em;
+      margin-bottom:14px;
+    }
+
+    .section-head p{
+      color:var(--muted);
+      font-size:17px;
+    }
+
+    .grid-3{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:18px;
+    }
+    .grid-2{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:24px;
+      align-items:center;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:26px;
+      box-shadow:var(--shadow-soft);
+      transition:.28s ease;
+      backdrop-filter:blur(14px);
+    }
+    .card:hover{
+      transform:translateY(-6px);
+      border-color:rgba(255,255,255,.22);
+      box-shadow:0 24px 50px rgba(0,0,0,.22);
+    }
+
+    .feature-icon{
+      width:56px;height:56px;border-radius:18px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg, rgba(124,92,255,.22), rgba(51,209,160,.16));
+      border:1px solid rgba(255,255,255,.12);
+      margin-bottom:16px;
+      font-size:24px;
+    }
+    .card h3{
+      font-size:20px;
+      margin-bottom:10px;
+      letter-spacing:-.03em;
+    }
+    .card p{
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    .about-list{
+      list-style:none;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      margin-top:22px;
+    }
+    .about-list li{
+      display:flex;
+      gap:12px;
+      color:var(--muted);
+      font-size:15px;
+    }
+    .check{
+      width:24px;height:24px;border-radius:50%;
+      background:rgba(51,209,160,.18);
+      border:1px solid rgba(51,209,160,.35);
+      display:grid;place-items:center;
+      color:#71f0c6;
+      flex:none;
+      margin-top:1px;
+    }
+
+    .stack{
+      position:relative;
+      min-height:540px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+    .mini-phone{
+      position:absolute;
+      width:240px;
+      height:480px;
+      border-radius:30px;
+      background:rgba(255,255,255,.08);
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+      padding:10px;
+    }
+    .mini-phone:nth-child(1){transform:rotate(-10deg) translateX(-48px); z-index:1}
+    .mini-phone:nth-child(2){transform:rotate(4deg) translateX(24px) translateY(18px); z-index:2}
+    .mini-phone:nth-child(3){transform:rotate(-2deg) translateY(46px); z-index:3}
+    .mini-screen{
+      width:100%;height:100%;
+      border-radius:22px;
+      background:linear-gradient(180deg, #ffffff 0%, #eef0ff 100%);
+      color:#14182a;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      padding:20px;
+      gap:10px;
+    }
+    .mini-screen .emoji{font-size:42px}
+    .mini-screen strong{font-size:16px}
+    .mini-screen span{font-size:13px;color:#68708a}
+
+    /* ===== DOWNLOAD ===== */
+    .download{
+      background:
+        radial-gradient(circle at top, rgba(124,92,255,.18), transparent 34%),
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border-top:1px solid rgba(255,255,255,.08);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+
+    .download-panel{
+      padding:28px;
+      border-radius:34px;
+      background:linear-gradient(135deg, rgba(124,92,255,.22), rgba(51,209,160,.12));
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:var(--shadow);
+      text-align:center;
+    }
+
+    .download-buttons{
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top:26px;
+    }
+
+    .store-btn{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:16px 22px;
+      border-radius:18px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.14);
+      transition:.25s ease;
+      min-width:250px;
+    }
+    .store-btn:hover{transform:translateY(-3px);background:rgba(255,255,255,.12)}
+    .store-icon{
+      width:48px;height:48px;border-radius:16px;
+      display:grid;place-items:center;
+      background:rgba(255,255,255,.12);
+      font-size:22px;
+      flex:none;
+    }
+    .store-text{display:flex;flex-direction:column;text-align:left}
+    .store-text small{color:var(--muted-2);font-size:12px}
+    .store-text strong{font-size:17px}
+
+    .download-note{
+      margin-top:18px;
+      color:var(--muted-2);
+      font-size:13px;
+    }
+
+    /* ===== TESTIMONIALS ===== */
+    .stars{
+      color:#ffd66b;
+      letter-spacing:2px;
+      margin-bottom:12px;
+      font-size:14px;
+    }
+    .quote{
+      color:var(--text);
+      font-size:15px;
+      margin-bottom:18px;
+    }
+    .author{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .avatar{
+      width:44px;height:44px;border-radius:50%;
+      background:linear-gradient(135deg, rgba(124,92,255,.28), rgba(51,209,160,.22));
+      display:grid;place-items:center;
+      flex:none;
+    }
+    .author strong{display:block;font-size:14px}
+    .author span{font-size:12px;color:var(--muted-2)}
+
+    /* ===== FAQ ===== */
+    .faq-list{
+      max-width:800px;
+      margin:0 auto;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .faq-item{
+      border-radius:20px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+    }
+    .faq-question{
+      width:100%;
+      border:none;
+      background:transparent;
+      color:var(--text);
+      padding:20px 22px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      font-weight:700;
+      text-align:left;
+      cursor:pointer;
+    }
+    .faq-toggle{
+      width:32px;height:32px;border-radius:12px;
+      display:grid;place-items:center;
+      background:rgba(124,92,255,.14);
+      color:#bbaaff;
+      transition:.25s ease;
+      flex:none;
+    }
+    .faq-item.open .faq-toggle{transform:rotate(180deg)}
+    .faq-answer{
+      max-height:0;
+      overflow:hidden;
+      transition:max-height .35s ease, padding .35s ease;
+      padding:0 22px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .faq-item.open .faq-answer{
+      max-height:220px;
+      padding:0 22px 20px;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer{
+      padding:56px 0 34px;
+      border-top:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.14);
+    }
+    .footer-grid{
+      display:grid;
+      grid-template-columns:1.5fr 1fr 1fr 1fr;
+      gap:28px;
+    }
+    .footer p, .footer a{
+      color:var(--muted-2);
+      font-size:14px;
+    }
+    .footer h4{
+      margin-bottom:14px;
+      font-size:14px;
+      color:#fff;
+    }
+    .footer ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+    .footer a:hover{color:#fff}
+    .footer-bottom{
+      margin-top:34px;
+      padding-top:18px;
+      border-top:1px solid rgba(255,255,255,.08);
+      text-align:center;
+      color:var(--muted-2);
+      font-size:13px;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    .reveal{
+      opacity:0;
+      transform:translateY(28px);
+      transition:opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1080px){
+      .hero-grid, .grid-2, .footer-grid{grid-template-columns:1fr}
+      .phone-wrap{min-height:540px}
+      .phone{transform:none}
+      .floating-badge{right:8px}
+      .grid-3{grid-template-columns:repeat(2,1fr)}
+    }
+
+    @media (max-width: 860px){
+      .nav-links{
+        position:absolute;
+        top:78px;
+        left:12px;
+        right:12px;
+        flex-direction:column;
+        align-items:stretch;
+        gap:8px;
+        padding:14px;
+        border-radius:24px;
+        background:rgba(8,12,25,.92);
+        border:1px solid var(--border);
+        display:none;
+      }
+      .nav-links.open{display:flex}
+      .nav-links a{
+        padding:12px 14px;
+        border-radius:14px;
+        background:rgba(255,255,255,.04);
+      }
+      .menu-toggle{display:inline-grid;place-items:center}
+      .navbar .bar{border-radius:22px}
+      .hero{padding-top:120px}
+      .grid-3{grid-template-columns:1fr}
+      .section{padding:76px 0}
+      .hero-stats{gap:12px}
+      .stat{min-width:calc(50% - 6px)}
+    }
+
+    @media (max-width: 520px){
+      .container{padding:0 16px}
+      .navbar{inset:12px 0 auto 0}
+      .navbar .bar{width:calc(100% - 16px); padding:12px 14px}
+      .brand{font-size:18px}
+      .brand-mark{width:36px;height:36px}
+      .hero{padding:110px 0 60px}
+      .hero p{font-size:16px}
+      .hero-actions{flex-direction:column}
+      .btn{width:100%}
+      .stat{min-width:100%}
+      .store-btn{width:100%;min-width:auto}
+      .floating-badge{bottom:22px;right:0;left:0;margin:auto;width:fit-content}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="bar">
+      <a class="brand" href="#hero">
+        <span class="brand-mark">Z</span>
+        <span>Zoomix</span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">☰</button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#features">Возможности</a></li>
+        <li><a href="#about">О приложении</a></li>
+        <li><a href="#reviews">Отзывы</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#download" class="nav-cta">Скачать</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="container hero-grid">
+      <div class="reveal">
+        <div class="eyebrow">❤️ Помогаем животным найти дом</div>
+        <h1>Современный способ <span class="gradient-text">подарить дом</span></h1>
+        <p>
+          Zoomix — приложение, которое связывает людей с животными из приютов.
+          Удобный поиск, избранное, запись в приют и помощь тем, кто особенно нуждается.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#download" class="btn btn-primary">📲 Скачать приложение</a>
+          <a href="#features" class="btn btn-secondary">Подробнее</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat">
+            <strong>500+</strong>
+            <span>животных нашли дом</span>
+          </div>
+          <div class="stat">
+            <strong>50+</strong>
+            <span>приютов-партнёров</span>
+          </div>
+          <div class="stat">
+            <strong>4.9★</strong>
+            <span>рейтинг пользователей</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-wrap reveal">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="screen-top">
+              <div class="screen-title">Zoomix</div>
+              <div class="heart-badge">♥</div>
+            </div>
+
+            <div class="searchbar">🔍 Поиск по городу, породе, возрасту...</div>
+
+            <div class="card-list">
+              <div class="pet-card">
+                <div class="pet-emoji">🐕</div>
+                <div class="pet-info">
+                  <div class="pet-name">Рекс</div>
+                  <div class="pet-meta">Овчарка · 3 года</div>
+                </div>
+                <div class="pet-arrow">›</div>
+              </div>
+
+              <div class="pet-card">
+                <div class="pet-emoji">🐈</div>
+                <div class="pet-info">
+                  <div class="pet-name">Мурка</div>
+                  <div class="pet-meta">Кошка · 1 год</div>
+                </div>
+                <div class="pet-arrow">›</div>
+              </div>
+
+              <div class="pet-card">
+                <div class="pet-emoji">🐕</div>
+                <div class="pet-info">
+                  <div class="pet-name">Бим</div>
+                  <div class="pet-meta">Джек-рассел · 2 года</div>
+                </div>
+                <div class="pet-arrow">›</div>
+              </div>
+
+              <div class="pet-card">
+                <div class="pet-emoji">🐈</div>
+                <div class="pet-info">
+                  <div class="pet-name">Снежок</div>
+                  <div class="pet-meta">Британец · 4 года</div>
+                </div>
+                <div class="pet-arrow">›</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-badge">
+          <div class="icon">✓</div>
+          <div>
+            <strong>Уже в RuStore</strong>
+            <span>Скачали 10 000+</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="tag">Возможности</div>
+        <h2>Всё, что нужно для поиска питомца</h2>
+        <p>Мы сделали процесс простым, понятным и красивым — от поиска до встречи с питомцем.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card reveal">
+          <div class="feature-icon">🔍</div>
+          <h3>Умный поиск</h3>
+          <p>Фильтры по городу, породе, возрасту и размеру помогают быстро найти подходящего друга.</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="feature-icon">❤️</div>
+          <h3>Избранное</h3>
+          <p>Сохраняйте понравившихся питомцев и возвращайтесь к ним позже, чтобы принять решение.</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="feature-icon">📅</div>
+          <h3>Запись в приют</h3>
+          <p>Запишитесь на визит прямо из приложения и приходите в удобное время без лишних звонков.</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="feature-icon">🆘</div>
+          <h3>SOS-сигнал</h3>
+          <p>Помогайте животным, которым нужна срочная поддержка, внимание и помощь неравнодушных людей.</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="feature-icon">🏆</div>
+          <h3>Достижения</h3>
+          <p>Получайте награды за активность и становитесь частью сообщества, которому не всё равно.</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="feature-icon">💳</div>
+          <h3>Помощь приютам</h3>
+          <p>Переводите пожертвования напрямую и поддерживайте приюты безопасным и прозрачным способом.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="container grid-2">
+      <div class="reveal">
+        <div class="tag">О приложении</div>
+        <h2>Соединяем сердца и даём животным шанс</h2>
+        <p>
+          Zoomix — это не просто каталог животных. Это удобная экосистема для приютов,
+          волонтёров и людей, которые хотят подарить дом.
+        </p>
+
+        <ul class="about-list">
+          <li><span class="check">✓</span> Более 500 животных уже нашли семью через приложение</li>
+          <li><span class="check">✓</span> Только проверенные приюты и актуальные анкеты</li>
+          <li><span class="check">✓</span> Запись на визит в пару кликов</li>
+          <li><span class="check">✓</span> Поддержка и консультации по уходу</li>
+        </ul>
+      </div>
+
+      <div class="stack reveal">
+        <div class="mini-phone">
+          <div class="mini-screen">
+            <div class="emoji">🐕</div>
+            <strong>Найди друга</strong>
+            <span>быстро и удобно</span>
+          </div>
+        </div>
+        <div class="mini-phone">
+          <div class="mini-screen">
+            <div class="emoji">🐈</div>
+            <strong>Подари дом</strong>
+            <span>тому, кто ждёт</span>
+          </div>
+        </div>
+        <div class="mini-phone">
+          <div class="mini-screen">
+            <div class="emoji">❤️</div>
+            <strong>Zoomix</strong>
+            <span>помогаем вместе</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section class="section download" id="download">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="tag">Скачать</div>
+        <h2>Начните прямо сейчас</h2>
+        <p>Скачайте Zoomix и помогите животным найти любящую семью. Приложение уже доступно.</p>
+      </div>
+
+      <div class="download-panel reveal">
+        <div class="download-buttons">
+          <a href="#" class="store-btn" id="downloadApk">
+            <div class="store-icon">📦</div>
+            <div class="store-text">
+              <small>Скачать</small>
+              <strong>APK файл</strong>
+            </div>
+          </a>
+
+          <a href="https://apps.rustore.ru/" class="store-btn" target="_blank" rel="noopener noreferrer">
+            <div class="store-icon">🏪</div>
+            <div class="store-text">
+              <small>Доступно в</small>
+              <strong>RuStore</strong>
+            </div>
+          </a>
+        </div>
+
+        <div class="download-note">
+          ⚡ APK версия обновляется автоматически. RuStore — рекомендуемый способ установки.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="section" id="reviews">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="tag">Отзывы</div>
+        <h2>Что говорят пользователи</h2>
+        <p>Истории людей, которые уже нашли своих питомцев через Zoomix.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card reveal">
+          <div class="stars">★★★★★</div>
+          <p class="quote">
+            “Нашли нашего Барсика через Zoomix! Всё очень удобно, красиво и понятно.”
+          </p>
+          <div class="author">
+            <div class="avatar">😊</div>
+            <div>
+              <strong>Анна К.</strong>
+              <span>Взяла кота из приюта</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <div class="stars">★★★★★</div>
+          <p class="quote">
+            “Записались на посещение приюта за пару минут. Отличный и очень нужный сервис.”
+          </p>
+          <div class="author">
+            <div class="avatar">🐕</div>
+            <div>
+              <strong>Михаил и Света</strong>
+              <span>Выбрали щенка</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <div class="stars">★★★★★</div>
+          <p class="quote">
+            “Как волонтёр, очень рада такому приложению. Оно реально помогает животным.”
+          </p>
+          <div class="author">
+            <div class="avatar">🐈</div>
+            <div>
+              <strong>Елена В.</strong>
+              <span>Волонтёр приюта</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="tag">FAQ</div>
+        <h2>Часто задаваемые вопросы</h2>
+        <p>Если не нашли ответ — напишите в поддержку через приложение.</p>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item reveal">
+          <button class="faq-question">
+            Как начать пользоваться Zoomix?
+            <span class="faq-toggle">▼</span>
+          </button>
+          <div class="faq-answer">
+            Скачайте приложение, зарегистрируйтесь и начните искать питомца через фильтры и избранное.
+          </div>
+        </div>
+
+        <div class="faq-item reveal">
+          <button class="faq-question">
+            Приложение бесплатное?
+            <span class="faq-toggle">▼</span>
+          </button>
+          <div class="faq-answer">
+            Да, Zoomix полностью бесплатен для всех пользователей.
+          </div>
+        </div>
+
+        <div class="faq-item reveal">
+          <button class="faq-question">
+            Как записаться в приют?
+            <span class="faq-toggle">▼</span>
+          </button>
+          <div class="faq-answer">
+            Откройте карточку животного и нажмите «Записаться в приют», затем выберите дату и время.
+          </div>
+        </div>
+
+        <div class="faq-item reveal">
+          <button class="faq-question">
+            Какие документы нужны?
+            <span class="faq-toggle">▼</span>
+          </button>
+          <div class="faq-answer">
+            Обычно нужен паспорт и согласие всех совершеннолетних членов семьи.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#hero" style="margin-bottom:14px;display:inline-flex;">
+            <span class="brand-mark">Z</span>
+            <span>Zoomix</span>
+          </a>
+          <p>Помогаем животным из приютов находить любящие семьи. Приложение для тех, кому не всё равно.</p>
+        </div>
+
+        <div>
+          <h4>Приложение</h4>
+          <ul>
+            <li><a href="#download">Скачать APK</a></li>
+            <li><a href="https://apps.rustore.ru/" target="_blank" rel="noopener noreferrer">RuStore</a></li>
+            <li><a href="#features">Возможности</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Сообщество</h4>
+          <ul>
+            <li><a href="#">ВКонтакте</a></li>
+            <li><a href="#">Telegram</a></li>
+            <li><a href="#">Обратная связь</a></li>
+            <li><a href="#">Партнёрам</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Поддержка</h4>
+          <ul>
+            <li><a href="#">Служба заботы</a></li>
+            <li><a href="#">Политика данных</a></li>
+            <li><a href="#">Условия использования</a></li>
+            <li><a href="#">RuStore</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        © 2026 Zoomix. Сделано с ❤️ для животных и людей.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => navLinks.classList.remove('open'));
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const isOpen = item.classList.contains('open');
+
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          openItem.classList.remove('open');
+        });
+
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+
+    // Reveal on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Navbar shadow
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      navbar.style.transform = y > 20 ? 'translateY(0)' : 'translateY(0)';
+      navbar.querySelector('.bar').style.boxShadow = y > 20
+        ? '0 18px 40px rgba(0,0,0,.45)'
+        : '0 20px 60px rgba(0,0,0,.35)';
+    });
+
+    // APK button demo
+    document.getElementById('downloadApk').addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('Скачивание APK-файла начнётся автоматически.\n\nСсылка на APK: https://zoomix.app/download/latest.apk\n\nПриложение также доступно в RuStore.');
+    });
+  </script>
+</body>
+</html>
